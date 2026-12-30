@@ -1,0 +1,2 @@
+After cancel room 3: {"id":3,"name":"Phòng Mai","capacity":20,"bookedSlots":[]}
+After rebook room 3: {"id":3,"name":"Phòng Mai","capacity":20,"bookedSlots":[{"startTime":"14:00","endTime":"15:00"}]}

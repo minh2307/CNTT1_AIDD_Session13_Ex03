@@ -286,6 +286,12 @@ describe('Booking API', () => {
     assert.ok(cancelledRecord);
     assert.equal(cancelledRecord.status, 'cancelled');
 
+    // Cancelled booking must not appear in GET /api/rooms bookedSlots
+    const roomsAfterCancel = await api('/api/rooms?date=2030-12-28');
+    assert.equal(roomsAfterCancel.status, 200);
+    const roomAfterCancel = roomsAfterCancel.body.find((r) => r.id === 3);
+    assert.deepEqual(roomAfterCancel.bookedSlots, []);
+
     // Slot is now free to book again
     const rebookRes = await api('/api/bookings', {
       method: 'POST',
@@ -299,6 +305,11 @@ describe('Booking API', () => {
       }),
     });
     assert.equal(rebookRes.status, 201);
+
+    // Rebooking the freed slot must only show a single booked slot
+    const roomsAfterRebook = await api('/api/rooms?date=2030-12-28');
+    const roomAfterRebook = roomsAfterRebook.body.find((r) => r.id === 3);
+    assert.deepEqual(roomAfterRebook.bookedSlots, [{startTime: '14:00', endTime: '15:00'}]);
   });
 
   it('cancels following occurrences in a weekly series', async () => {

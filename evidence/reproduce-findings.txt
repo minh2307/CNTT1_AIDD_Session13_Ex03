@@ -1,0 +1,43 @@
+=== Reproduce #1: cancelled booking still in GET /api/rooms?date= ===
+POST /api/bookings: { status: 201, body: { ok: true } }
+PATCH /cancel: {
+  status: 200,
+  body: { ok: true, id: 4, status: 'cancelled', cancelledIds: [ 4 ] }
+}
+GET /api/rooms?date=2030-12-28 room 3: {
+  id: 3,
+  name: 'Phòng Mai',
+  capacity: 20,
+  bookedSlots: [ { startTime: '14:00', endTime: '15:00' } ]
+}
+Rebook same slot: { status: 201, body: { ok: true } }
+GET /api/rooms?date=2030-12-28 room 3 after rebook: {
+  id: 3,
+  name: 'Phòng Mai',
+  capacity: 20,
+  bookedSlots: [
+    { startTime: '14:00', endTime: '15:00' },
+    { startTime: '14:00', endTime: '15:00' }
+  ]
+}
+
+=== Reproduce #5: GET /api/rooms with empty/invalid date ===
+GET /api/rooms?date= status: 200 has bookedSlots: false
+GET /api/rooms?date=2027-02-31 status: 200 room 1: { id: 1, name: 'Phòng Sen', capacity: 6, bookedSlots: [] }
+
+=== Reproduce #6: invalid scope silently treated as single ===
+PATCH /cancel scope=all: {
+  status: 200,
+  body: { ok: true, id: 5, status: 'cancelled', cancelledIds: [ 5 ] }
+}
+
+=== Reproduce #3b: repeatWeekly="false" treated as true & title untrimmed ===
+POST repeatWeekly="false": {
+  status: 400,
+  body: { error: 'Số tuần lặp phải là số nguyên từ 2 đến 12' }
+}
+Stored title: undefined
+
+=== Reproduce #3a: roomId=true crash check ===
+roomId=true response status: 201
+Server exit: { code: null, sig: 'SIGTERM' }
